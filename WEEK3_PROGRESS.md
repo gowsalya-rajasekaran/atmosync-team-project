@@ -1,3 +1,4 @@
+
 AtmoSync – Week 3 Progress
 
 Role: Akalya – Kafka and Streaming

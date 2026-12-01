@@ -1,32 +1,62 @@
 from kafka import KafkaProducer
+from kafka.errors import KafkaError
 import json
 import time
 
-from sensor_simulator import generate_sensor_event
+from sensor_simulator import generate_sensor_event, validate_event
 
-# Connect to Kafka server
+# Kafka topic
+topic = "atmosync-sensor-data"
+
+# Connect to Kafka
 producer = KafkaProducer(
-    bootstrap_servers=['localhost:9092'],
-    value_serializer=lambda x: json.dumps(x).encode('utf-8')
+    bootstrap_servers=["localhost:9092"],
+    value_serializer=lambda x: json.dumps(x).encode("utf-8"),
+    acks="all",
+    retries=5
 )
 
-# Kafka topic name
-topic = 'atmosync-sensor-data'
-
 print("AtmoSync Kafka Producer Started!")
+print("Continuous sensor streaming started.")
+print("Press Ctrl + C to stop.\n")
 
-# Generate and publish sensor events
-for i in range(10):
+try:
+    while True:
 
-    sensor_data = generate_sensor_event()
+        # Generate sensor event
+        sensor_data = generate_sensor_event()
 
-    producer.send(topic, value=sensor_data)
+        # Validate event structure
+        validate_event(sensor_data)
 
-    print("Message sent:", sensor_data)
+        # Measure delivery time
+        start_time = time.perf_counter()
 
-    time.sleep(2)
+        # Publish event to Kafka
+        future = producer.send(topic, value=sensor_data)
 
-producer.flush()
-producer.close()
+        # Wait for Kafka acknowledgement
+        metadata = future.get(timeout=10)
 
-print("All sensor events sent successfully!")
+        latency = (time.perf_counter() - start_time) * 1000
+
+        print("Message delivered successfully!")
+        print("Event ID:", sensor_data["event_id"])
+        print("Topic:", metadata.topic)
+        print("Partition:", metadata.partition)
+        print("Offset:", metadata.offset)
+        print("Delivery latency:", round(latency, 2), "ms")
+        print("-" * 40)
+
+        time.sleep(2)
+
+except KeyboardInterrupt:
+    print("\nSensor streaming stopped by user.")
+
+except Exception as error:
+    print("Kafka error:", error)
+
+finally:
+    producer.flush()
+    producer.close()
+    print("Kafka producer closed.")

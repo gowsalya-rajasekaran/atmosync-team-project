@@ -1,0 +1,2 @@
+container_id,commodity,quantity_kg,temperature,humidity,estimated_time_to_spoil_hours,spoilage_risk_status,gps_availability,scenario_type
+DEMO_CONT001,Avocados,500,7,94,30,AT_RISK,AVAILABLE,DEMO_ONLY

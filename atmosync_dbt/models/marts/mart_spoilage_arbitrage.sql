@@ -54,18 +54,21 @@ container_risk AS (
         ) AS ESTIMATED_TIME_TO_SPOIL_HOURS,
 
         CASE
-            WHEN g.CONTAINER_ID IS NULL THEN 'LOCATION_UNAVAILABLE'
-            WHEN
-                GREATEST(
-                    0,
-                    48
-                    - GREATEST(s.TEMPERATURE - 5, 0) * 8
-                    - GREATEST(s.HUMIDITY - 90, 0) * 0.5
-                ) <= 36
-            THEN 'AT_RISK'
-            ELSE 'NORMAL'
-        END AS SPOILAGE_RISK_STATUS
+    WHEN
+        GREATEST(
+            0,
+            48
+            - GREATEST(s.TEMPERATURE - 5, 0) * 8
+            - GREATEST(s.HUMIDITY - 90, 0) * 0.5
+        ) <= 36
+    THEN 'AT_RISK'
+    ELSE 'NORMAL'
+END AS SPOILAGE_RISK_STATUS,
 
+CASE
+    WHEN g.CONTAINER_ID IS NULL THEN 'LOCATION_UNAVAILABLE'
+    ELSE 'AVAILABLE'
+END AS GPS_AVAILABILITY
     FROM latest_sensors s
     LEFT JOIN latest_gps g
         ON s.CONTAINER_ID = g.CONTAINER_ID
@@ -134,8 +137,8 @@ SELECT
     VIBRATION,
 
     SPOILAGE_RISK_STATUS,
+    GPS_AVAILABILITY,
     ESTIMATED_TIME_TO_SPOIL_HOURS,
-
     TRANSPORT_MODE,
     CURRENT_LATITUDE,
     CURRENT_LONGITUDE,

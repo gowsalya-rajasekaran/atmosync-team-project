@@ -100,6 +100,7 @@ def generate_gps_events():
 
     return events
 
+HEAD
 def validate_gps_event(event):
     required_fields = {
         "event_id",
@@ -144,6 +145,8 @@ def validate_gps_event(event):
     datetime.fromisoformat(event["location_timestamp"])
 
     return True
+=======
+>>>>>>> origin/akalya
 
 if __name__ == "__main__":
     print("Starting AtmoSync GPS Simulator...")
@@ -151,8 +154,12 @@ if __name__ == "__main__":
     gps_events = generate_gps_events()
 
     for event in gps_events:
+<<<<<<< HEAD
         if validate_gps_event(event):
             print(json.dumps(event))
+=======
+        print(json.dumps(event))
+>>>>>>> origin/akalya
 
     print("\nTotal GPS events generated:", len(gps_events))
     print("GPS simulation completed.")

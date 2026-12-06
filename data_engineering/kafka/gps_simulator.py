@@ -100,6 +100,7 @@ def generate_gps_events():
 
     return events
 
+
 def validate_gps_event(event):
     required_fields = {
         "event_id",
@@ -145,14 +146,15 @@ def validate_gps_event(event):
 
     return True
 
+
 if __name__ == "__main__":
     print("Starting AtmoSync GPS Simulator...")
 
     gps_events = generate_gps_events()
 
     for event in gps_events:
-        if validate_gps_event(event):
-            print(json.dumps(event))
+
+
 
     print("\nTotal GPS events generated:", len(gps_events))
     print("GPS simulation completed.")

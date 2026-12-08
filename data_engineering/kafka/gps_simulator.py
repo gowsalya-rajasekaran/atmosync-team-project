@@ -145,6 +145,8 @@ def validate_gps_event(event):
     datetime.fromisoformat(event["location_timestamp"])
 
     return True
+
+
 if __name__ == "__main__":
     print("Starting AtmoSync GPS Simulator...")
 
@@ -154,7 +156,6 @@ if __name__ == "__main__":
         if validate_gps_event(event):
             print(json.dumps(event))
 
-
-
+    
     print("\nTotal GPS events generated:", len(gps_events))
     print("GPS simulation completed.")

@@ -274,3 +274,123 @@ models:
       - name: LEG_END_TIMESTAMP
         data_tests:
           - not_null
+
+  # Week 3: Spoilage Arbitrage Mart
+  - name: mart_spoilage_arbitrage
+    description: >
+      Container-level spoilage risk and market arbitrage analysis.
+      Uses demonstration assumptions for estimated remaining shelf life,
+      market prices, straight-line distances and travel time.
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - CONTAINER_ID
+              - MARKET_ID
+
+    columns:
+      - name: CONTAINER_ID
+        data_tests:
+          - not_null
+
+      - name: MARKET_ID
+        data_tests:
+          - not_null
+
+      - name: MARKET_NAME
+        data_tests:
+          - not_null
+
+      - name: SPOILAGE_RISK_STATUS
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - NORMAL
+                  - AT_RISK
+
+      - name: GPS_AVAILABILITY
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - AVAILABLE
+                  - LOCATION_UNAVAILABLE
+      - name: ESTIMATED_TIME_TO_SPOIL_HOURS
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+
+      - name: DISTANCE_TO_MARKET_KM
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+
+      - name: ESTIMATED_TRAVEL_HOURS
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+
+      - name: REROUTE_RECOMMENDATION
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - LOCATION_UNAVAILABLE
+                  - SPEED_UNAVAILABLE
+                  - DISTANCE_UNAVAILABLE
+                  - TRAVEL_TIME_TOO_HIGH
+                  - CONSIDER_REROUTE
+                  - NO_PRICE_ADVANTAGE
+  - name: mart_dashboard_overview
+    description: >
+      Dashboard-ready dataset combining actual container monitoring,
+      spoilage risk, market arbitrage and clearly labelled demo scenarios.
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - DATA_SOURCE_TYPE
+              - CONTAINER_ID
+              - MARKET_ID
+
+    columns:
+      - name: DATA_SOURCE_TYPE
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ACTUAL', 'DEMO']
+
+      - name: CONTAINER_ID
+        data_tests:
+          - not_null
+
+      - name: SPOILAGE_RISK_STATUS
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['NORMAL', 'AT_RISK']
+
+      - name: GPS_AVAILABILITY
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['AVAILABLE', 'LOCATION_UNAVAILABLE']
+
+      - name: SCENARIO_TYPE
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['DEMO_ONLY']

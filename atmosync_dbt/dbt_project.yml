@@ -17,8 +17,6 @@ clean-targets:
 
 models:
   atmosync_dbt:
-    example:
-      +materialized: view
 
     staging:
       +materialized: view

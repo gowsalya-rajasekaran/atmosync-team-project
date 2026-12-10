@@ -1,0 +1,68 @@
+name: AtmoSync dbt Scheduled Pipeline
+
+"on":
+  workflow_dispatch:
+  schedule:
+    - cron: "30 2 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  dbt-run:
+    name: Run dbt Models and Tests
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: atmosync_dbt
+
+    env:
+      DBT_PROFILES_DIR: ${{ github.workspace }}/.github/dbt
+      SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dbt dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "dbt-core==1.12.6" "dbt-snowflake==1.12.5"
+
+      - name: Create dbt profile
+        working-directory: .
+        run: |
+          mkdir -p .github/dbt
+          cat > .github/dbt/profiles.yml <<'EOF'
+          atmosync_dbt:
+            target: dev
+            outputs:
+              dev:
+                type: snowflake
+                account: jr56313.ap-southeast-7.aws
+                user: gowsalyarajasekaran
+                password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+                role: ACCOUNTADMIN
+                database: ATMOSYNC_DB
+                warehouse: COMPUTE_WH
+                schema: RAW_DATA
+                threads: 1
+          EOF
+
+      - name: Install dbt packages
+        run: dbt deps
+
+      - name: Load dbt seed data
+        run: dbt seed
+
+      - name: Run dbt models
+        run: dbt run
+
+      - name: Test dbt models
+        run: dbt test

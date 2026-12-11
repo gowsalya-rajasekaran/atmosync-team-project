@@ -1,76 +1,157 @@
 # AtmoSync – Sensor Data Documentation
 
-## 1. Project Overview
+#
 
-The AtmoSync Python Sensor Simulator generates simulated telemetry data for cargo containers carrying mature-green Hass avocados.
+# 1\. Project Overview
 
-The simulator generates temperature, humidity, and vibration readings to help monitor the transportation conditions of avocado shipments.
+#
 
-## 2. Sensor Data Structure
+# The AtmoSync Python Sensor Simulator generates simulated telemetry data for cargo containers carrying mature-green Hass avocados.
 
-| Field | Data Type | Description |
-|---|---|---|
-| event_id | String | Unique ID for every sensor event |
-| timestamp | String | Event date and time in UTC |
-| container_id | String | Unique cargo container ID |
-| temperature | Float | Container temperature in Celsius |
-| humidity | Float | Humidity level in percentage |
-| vibration | Float | Simulated vibration reading |
-| commodity | String | Type of goods being transported |
-| quantity_kg | Integer | Quantity of goods in kilograms |
+#
 
-## 3. Container Details
+# The simulator generates temperature, humidity, and vibration readings to help monitor the transportation conditions of avocado shipments.
 
-| Container ID | Commodity | Quantity |
-|---|---|---|
-| CONT001 | Avocados | 500 kg |
-| CONT002 | Avocados | 700 kg |
-| CONT003 | Avocados | 400 kg |
+#
 
-All three containers are used for the mature-green Hass avocado shipment simulation.
+# 2\. Sensor Data Structure
 
-## 4. Sensor Ranges and Event Generation
+#
 
-The simulator uses the following normal sensor ranges, as confirmed by the project team:
+# Field| Data Type| Description
 
-| Sensor | Normal Range | Abnormal Condition |
-|---|---|---|
-| Temperature | 5–7°C | Below 4°C or above 8°C |
-| Humidity | 90–95% | Below 85% or above 98% |
+# event\_id| String| Unique ID for every sensor event (UUID)
 
-- Approximately 90% of generated readings are normal.
-- Approximately 10% of generated readings contain an abnormal temperature or humidity value.
-- Both low and high abnormal readings are simulated.
-- A unique UUID is generated for every event.
-- Timestamps are generated using UTC.
-- One event is generated every 2 seconds.
-- The simulator runs continuously until stopped using Ctrl + C.
+# timestamp| String| Event date and time in UTC
 
-## 5. JSON Validation
+# container\_id| String| Unique cargo container ID
 
-Each generated event is checked for:
+# temperature| Float| Container temperature in Celsius
 
-- Required fields.
-- Correct data types.
-- Valid JSON conversion.
+# humidity| Float| Humidity level in percentage
 
-The event structure remains consistent for downstream data processing.
+# vibration| Float| Simulated vibration reading in m/s²
 
-## 6. Kafka and Snowflake Compatibility
+# commodity| String| Type of goods being transported
 
-Each sensor event is represented as one JSON object.
+# quantity\_kg| Integer| Quantity of goods in kilograms
 
-The JSON object can be sent as the value of a Kafka message.
+#
 
-The simulator prints one JSON event per line, making it suitable for streaming data pipelines and further processing for Snowflake.
+# The existing eight-field JSON structure remains unchanged.
 
-The simulator generates data only and does not directly modify existing Snowflake records.
+#
 
-## 7. Notes
+# 3\. Container Details
 
-- All readings are simulated for project testing.
-- Normal and abnormal sensor thresholds follow the values confirmed by the project team.
-- The abnormal reading ranges are illustrative simulation values and can be adjusted later if required.
-- Vibration readings are simulated values between 0.1 and 1.0; their units are not currently specified.
-- Actual sensor readings and thresholds may differ from the simulated values.
--
+#
+
+# Container ID| Commodity| Quantity
+
+# CONT001| Avocados| 500 kg
+
+# CONT002| Avocados| 700 kg
+
+# CONT003| Avocados| 400 kg
+
+#
+
+# All three containers are used for the mature-green Hass avocado shipment simulation.
+
+#
+
+# 4\. Sensor Ranges and Event Generation
+
+#
+
+# The simulator uses the following sensor ranges confirmed by the project team:
+
+#
+
+# Sensor| Normal Range| Abnormal Range
+
+# Temperature| 5–7°C| 2–3.9°C or 8.1–10°C
+
+# Humidity| 90–95%| 80–84.9% or 98.1–100%
+
+# Vibration| 0.1–1.0 m/s²| 1.2–2.0 m/s²
+
+#
+
+# \- Approximately 90% of generated events contain normal readings.
+
+# \- Approximately 10% of generated events contain an abnormal reading in one of the sensor categories.
+
+# \- Both low and high abnormal temperature and humidity readings are simulated.
+
+# \- Occasional abnormal vibration readings are also generated.
+
+# \- A unique UUID is generated for every event.
+
+# \- Timestamps are generated using UTC.
+
+# \- One event is generated every 2 seconds.
+
+# \- The simulator runs continuously until stopped using Ctrl + C.
+
+#
+
+# 5\. JSON Validation
+
+#
+
+# Each generated event is checked for:
+
+#
+
+# \- All eight required fields.
+
+# \- Correct data types.
+
+# \- Valid UUID and UTC timestamp.
+
+# \- Valid container ID, commodity, and quantity.
+
+# \- Temperature and humidity within their allowed ranges.
+
+# \- Normal vibration between 0.1 and 1.0 m/s².
+
+# \- Abnormal vibration between 1.2 and 2.0 m/s².
+
+# \- Valid JSON conversion.
+
+#
+
+# Invalid vibration readings outside the accepted ranges are rejected.
+
+#
+
+# 6\. Kafka and Snowflake Compatibility
+
+#
+
+# \- Each sensor event is represented as one JSON object.
+
+# \- The JSON object can be sent as the value of a Kafka message.
+
+# \- The simulator prints one JSON event per line, making it suitable for streaming data pipelines and further processing for Snowflake.
+
+# \- The simulator generates data only and does not directly modify existing Snowflake records.
+
+#
+
+# 7\. Notes
+
+#
+
+# \- All readings are simulated for project testing.
+
+# \- Normal and abnormal sensor thresholds follow the values confirmed by the project team.
+
+# \- Vibration measurement unit: metres per second squared (m/s²).
+
+# \- Normal vibration range: 0.1–1.0 m/s².
+
+# \- Abnormal vibration range: 1.2–2.0 m/s².
+
+# \- Actual sensor readings and thresholds may differ from the simulated values.

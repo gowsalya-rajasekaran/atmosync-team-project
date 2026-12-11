@@ -1,8 +1,9 @@
+# Python cache
+__pycache__/
+*.pyc
+
 # Environment and secrets
 .env
-# Python
-*.pyc
-__pycache__/
 venv/
 dbt_venv/
 

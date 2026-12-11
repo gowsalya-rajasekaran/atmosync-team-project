@@ -101,13 +101,60 @@ def generate_gps_events():
     return events
 
 
+def validate_gps_event(event):
+    required_fields = {
+        "event_id",
+        "route_id",
+        "leg_id",
+        "container_id",
+        "transport_mode",
+        "latitude",
+        "longitude",
+        "speed_kmh",
+        "heading",
+        "location_timestamp"
+    }
+
+    if set(event.keys()) != required_fields:
+        raise ValueError("Invalid GPS event fields")
+
+    if not isinstance(event["event_id"], str):
+        raise ValueError("event_id must be a string")
+
+    if not isinstance(event["route_id"], str):
+        raise ValueError("route_id must be a string")
+
+    if not isinstance(event["container_id"], str):
+        raise ValueError("container_id must be a string")
+
+    if event["transport_mode"] not in {"SEA", "ROAD"}:
+        raise ValueError("Invalid transport mode")
+
+    if not (-90 <= event["latitude"] <= 90):
+        raise ValueError("Invalid latitude")
+
+    if not (-180 <= event["longitude"] <= 180):
+        raise ValueError("Invalid longitude")
+
+    if not isinstance(event["speed_kmh"], (int, float)):
+        raise ValueError("speed_kmh must be numeric")
+
+    if not isinstance(event["heading"], (int, float)):
+        raise ValueError("heading must be numeric")
+
+    datetime.fromisoformat(event["location_timestamp"])
+
+    return True
+
+
 if __name__ == "__main__":
     print("Starting AtmoSync GPS Simulator...")
 
     gps_events = generate_gps_events()
 
     for event in gps_events:
-        print(json.dumps(event))
+
+
 
     print("\nTotal GPS events generated:", len(gps_events))
     print("GPS simulation completed.")

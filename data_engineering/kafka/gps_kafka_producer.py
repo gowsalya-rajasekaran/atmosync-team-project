@@ -2,7 +2,7 @@
 import json
 from kafka import KafkaProducer
 
-from gps_simulator import generate_gps_events
+from gps_simulator import generate_gps_events, validate_gps_event
 
 KAFKA_SERVER = "localhost:9092"
 GPS_TOPIC = "atmosync-gps-data"
@@ -21,6 +21,7 @@ def main():
         gps_events = generate_gps_events()
 
         for event in gps_events:
+            validate_gps_event(event)
             future = producer.send(GPS_TOPIC, value=event)
             metadata = future.get(timeout=10)
 

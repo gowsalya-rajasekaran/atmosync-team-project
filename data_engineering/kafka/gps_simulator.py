@@ -153,6 +153,7 @@ if __name__ == "__main__":
     gps_events = generate_gps_events()
 
     for event in gps_events:
+        print(event)
 
 
 

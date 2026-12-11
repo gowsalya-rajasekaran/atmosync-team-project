@@ -281,3 +281,126 @@ The Snowflake and dbt components are ready for continued integration and mainten
 
 ---
 **End of Member 3 Handover**
+
+## 14. GPS Data Pipeline Validation – 11 December 2026
+
+The GPS ingestion pipeline was validated from event generation through Snowflake storage.
+
+### GPS Event Generation and Kafka Publishing
+
+- GPS simulator generated 11 events.
+- All 11 generated events passed validation.
+- Required GPS fields were verified, including container ID, event ID, latitude, longitude, route ID, leg ID, transport mode, speed, and heading.
+- GPS producer successfully published 11 events to the Kafka topic `atmosync-gps-data`.
+- Published events were confirmed in the producer output.
+
+### Snowflake GPS Ingestion
+
+- GPS Kafka consumer connected successfully to Kafka and Snowflake.
+- Consumer logs confirmed that all 11 newly published events were stored and committed.
+- Raw GPS table: `ATMOSYNC_DB.RAW_DATA.CONTAINER_GPS_RAW`.
+- GPS event payloads are stored in the `RAW_PAYLOAD` VARIANT column.
+- Aggregate validation showed 110 historical GPS records, 110 unique event IDs, and 3 distinct containers.
+
+Note: The aggregate count includes historical records; the 11 newly published events were verified through consumer logs.
+
+## 15. GPS dbt Transformation and Validation
+
+The GPS staging model and its downstream analytical models were built and tested successfully.
+
+### Staging Model
+
+Model: `stg_container_gps`
+
+The model extracts GPS event fields, removes duplicate event IDs, and filters records with missing identifiers or invalid coordinate ranges.
+
+Validation:
+- 1 staging model built successfully.
+- 10 staging data tests passed.
+- No warnings or errors.
+
+### Downstream GPS Models
+
+The GPS model dependency chain includes:
+
+- `mart_container_latest_location`
+- `mart_container_route_summary`
+- `mart_dashboard_overview`
+- `mart_spoilage_arbitrage`
+- `mart_transport_leg_summary`
+
+Validation results:
+- 6 models built successfully, including the GPS staging model.
+- 58 downstream-chain data tests passed.
+- Combined staging and downstream tests: 68 passed.
+- 0 warnings, 0 errors, and 0 skipped tests.
+
+### Route and Transport Leg Validation
+
+The route summary and transport leg summary were queried in Snowflake.
+
+Validated transport information included:
+- Sea route: Mombasa to Chennai.
+- Road route: Chennai to Coimbatore.
+- GPS event counts and average speeds by container and transport leg.
+- Latest container location coordinates.
+
+The route and leg summaries were available for all three containers.
+
+## 16. Dashboard Overview Classification Fix
+
+During dashboard mart validation, the actual records were found to have a blank `SCENARIO_TYPE`.
+
+The actual-data CTE in `mart_dashboard_overview.sql` was updated to assign:
+
+`ACTUAL AS SCENARIO_TYPE`
+
+The schema test in `models/marts/schema.yml` was also updated to accept both `ACTUAL` and `DEMO_ONLY`.
+
+### Validation Results
+
+The dashboard mart was rebuilt successfully.
+
+All 9 dashboard mart data tests passed.
+
+Snowflake validation confirmed:
+
+| DATA_SOURCE_TYPE | SCENARIO_TYPE | RECORD_COUNT |
+|---|---|---:|
+| ACTUAL | ACTUAL | 9 |
+| DEMO | DEMO_ONLY | 1 |
+
+This confirms that actual and demo records are now classified separately.
+
+### GitHub Update
+
+The dashboard classification fix was committed and pushed to the `gowsalya` branch.
+
+Commit: `be06847`
+
+Commit message: `Fix dashboard scenario type classification`
+
+Files committed:
+- `models/marts/mart_dashboard_overview.sql`
+- `models/marts/schema.yml`
+
+Unrelated working-tree files were not included in this commit.
+
+## 17. Updated Handover Addendum
+
+The additional validation completed on 11 December 2026 extends the earlier handover results with:
+
+- GPS event generation and validation.
+- Successful publishing of 11 GPS events to Kafka.
+- Confirmation of all 11 new events in Snowflake consumer logs.
+- Successful build of the GPS staging model and five downstream models.
+- 68 passing GPS-chain tests.
+- Successful route and transport leg summary validation.
+- Dashboard actual/demo scenario classification fix.
+- 9 passing dashboard mart tests.
+- Dashboard fix committed and pushed to the `gowsalya` branch.
+
+These results supplement the earlier full-project dbt validation documented in Section 8.
+
+---
+**End of Updated Member 3 Handover Addendum**

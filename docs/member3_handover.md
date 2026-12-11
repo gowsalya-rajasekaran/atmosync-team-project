@@ -404,3 +404,58 @@ These results supplement the earlier full-project dbt validation documented in S
 
 ---
 **End of Updated Member 3 Handover Addendum**
+
+## 18. GPS Kafka–Snowflake Replay and Recovery Validation
+
+An isolated recovery test was completed on 11 December 2026 to validate duplicate protection when a Snowflake write succeeds but the Kafka offset has not yet been committed.
+
+### Test Configuration
+
+- Kafka topic: `atmosync-gps-recovery-test`
+- Consumer group: `atmosync-gps-crash-window-test`
+- Snowflake table: `ATMOSYNC_DB.RAW_DATA.CONTAINER_GPS_RAW`
+- Test event ID: `CRASH_TEST_369c8ceb-b545-4956-982c-152a1a02f27c`
+- Kafka partition: `0`
+- Kafka offset: `0`
+
+The test used a separate topic and consumer group. The production GPS consumer and its offsets were not modified.
+
+### Recovery Test Procedure
+
+**Phase 1 — Snowflake write without Kafka offset commit**
+
+- Consumed the test event at offset 0.
+- Executed the Snowflake `MERGE`.
+- Confirmed exactly one matching row in `CONTAINER_GPS_RAW`.
+- Closed the consumer without committing the Kafka offset.
+
+**Phase 2 — Replay and offset commit**
+
+- Restarted the test consumer using the same consumer group.
+- Successfully received the same event again at offset 0.
+- Executed the same Snowflake `MERGE`.
+- Confirmed that the matching Snowflake row count remained 1.
+- Committed the Kafka offset after the successful Snowflake operation.
+
+### Final Verification
+
+Kafka consumer group inspection returned:
+
+| Verification | Result |
+|---|---:|
+| Committed offset | 1 |
+| Log-end offset | 1 |
+| Consumer lag | 0 |
+| Active members | 0 |
+
+No active members is expected because the temporary test consumer had closed after processing the event.
+
+### Conclusion
+
+The isolated test successfully demonstrated replay recovery and idempotent Snowflake insertion using `MERGE`. The same event was processed twice, while only one matching Snowflake row remained.
+
+This test simulated the write-success-before-offset-commit failure window by deliberately leaving the offset uncommitted. It did not involve forcibly terminating the production consumer process.
+
+The temporary test script was stored under `/tmp` and was not added to the project repository.
+
+---

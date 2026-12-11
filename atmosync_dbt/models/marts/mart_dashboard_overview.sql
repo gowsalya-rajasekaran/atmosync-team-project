@@ -44,8 +44,7 @@ WITH actual_dashboard AS (
         a.POTENTIAL_GROSS_PRICE_UPLIFT,
         a.REROUTE_RECOMMENDATION,
 
-        CAST(NULL AS VARCHAR) AS SCENARIO_TYPE
-
+        'ACTUAL' AS SCENARIO_TYPE
     FROM {{ ref('mart_spoilage_arbitrage') }} a
 
     LEFT JOIN {{ ref('mart_sensor_monitoring') }} s

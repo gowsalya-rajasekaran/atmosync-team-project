@@ -393,4 +393,4 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: ['DEMO_ONLY']
+                values: ['ACTUAL', 'DEMO_ONLY']

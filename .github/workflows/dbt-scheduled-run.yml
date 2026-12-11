@@ -28,13 +28,12 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.11"
 
       - name: Install dbt dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "dbt-core==1.12.6" "dbt-snowflake==1.12.5"
-
+          python -m pip install "dbt-core==1.12.8" "dbt-snowflake==1.12.6"
       - name: Create dbt profile
         working-directory: .
         run: |

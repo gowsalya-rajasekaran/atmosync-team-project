@@ -154,3 +154,69 @@ Task 8 was functionally implemented and tested.
 The tests demonstrated continuous Kafka-to-Snowflake ingestion, duplicate prevention, consumer restart recovery, invalid-message routing to the DLQ, and recovery after a failed Snowflake write.
 
 The isolated failure-recovery test confirmed that a failed Snowflake write did not commit the Kafka offset and that the original event could be retried successfully, resulting in exactly one Snowflake record.
+
+## 8. Latest End-to-End Sensor and dbt Validation (11 December 2026)
+
+### 8.1 Kafka-to-Snowflake Sensor Ingestion
+
+- Kafka topic: `atmosync-sensor-data`
+- Sensor events produced: 10
+- Events successfully consumed and stored in Snowflake: 10
+- Unique event IDs verified: 10
+
+Raw Snowflake table:
+
+`ATMOSYNC_DB.RAW_DATA.CONTAINER_EVENTS_RAW`
+
+### 8.2 dbt Staging Validation
+
+The newly ingested sensor events were verified in:
+
+`ATMOSYNC_DB.RAW_DATA_ANALYTICS.STG_AVOCADO_SENSORS`
+
+Validation results:
+- Total matching events: 10
+- Unique matching events: 10
+
+### 8.3 Sensor Monitoring Mart Validation
+
+The model `mart_sensor_monitoring` was successfully built.
+
+Aggregated results:
+
+| Container | Sensor Events | Average Temperature | Average Humidity |
+|---|---:|---:|---:|
+| CONT001 | 22 | 6.17 | 92.39 |
+| CONT002 | 27 | 6.00 | 92.22 |
+| CONT003 | 22 | 6.08 | 92.08 |
+
+Mart-specific tests:
+- Passed: 11
+- Warnings: 0
+- Errors: 0
+
+### 8.4 Full dbt Project Validation
+
+A complete dbt build was executed successfully.
+
+| Validation | Result |
+|---|---:|
+| Table models built | 9 |
+| View models built | 3 |
+| Total models built | 12 |
+| Full dbt tests passed | 116 |
+| Warnings | 0 |
+| Errors | 0 |
+
+Final commands executed:
+
+- `RUN_CACHE_DISABLED=true dbt run`
+- `RUN_CACHE_DISABLED=true dbt test`
+
+Both commands completed successfully.
+
+### 8.5 Conclusion
+
+The latest validation confirmed that 10 newly produced Kafka sensor events reached Snowflake and were available in the dbt staging model.
+
+The sensor monitoring mart was successfully rebuilt, and all 12 dbt models and 116 data tests passed.
